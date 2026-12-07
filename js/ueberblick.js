@@ -1,7 +1,7 @@
 // Orga-Überblick: wo stehen die Teams laut ihrer Beweisfotos? (reine Logik, kein DOM)
 // Quelle ist allein die Antwort von aktion 'ueberblick' – keine Standorte von Personen.
 import { TEAMS, STATIONEN, ORTE } from './daten.js';
-import { stationenFuerTeam } from './takt.js';
+import { routeVon } from './plan.js';
 
 const ABSTAND_PX = 30; // Mindestabstand der Marker-Mitten, wenn mehrere am selben Ort stehen
 
@@ -53,7 +53,7 @@ function versatz(k, n) {
  */
 export function teamOrte(teams) {
   const orte = TEAMS.map((t, i) => {
-    const s = juengste(stationenVon(teams, i), stationenFuerTeam(t.start));
+    const s = juengste(stationenVon(teams, i), routeVon(i));
     if (!s) {
       return { team: i, nr: null, zuletzt: null, text: `${t.name} · noch kein Foto`,
         ort: { lat: ORTE.bergkirche.lat, lng: ORTE.bergkirche.lng } };
@@ -76,7 +76,7 @@ export function teamOrte(teams) {
 export function tabellenZeilen(teams) {
   return TEAMS.map((t, i) => {
     const stationen = stationenVon(teams, i);
-    const zellen = stationenFuerTeam(t.start).map((nr) => {
+    const zellen = routeVon(i).map((nr) => {
       const s = stationen.find((x) => x.nr === nr);
       const erledigt = !!s && s.anzahl > 0;
       return { nr, text: erledigt ? `✓ ${s.zuletzt ?? ''}`.trim() : '–', erledigt };

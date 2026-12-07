@@ -54,5 +54,6 @@ export async function teamAuslosen({ url, geraeteId, fetchFn = fetch, zeitlimitM
   }
   const team = json.team;
   if (!Number.isInteger(team) || team < 0 || team > 8) throw new Error('antwort');
-  return { team };
+  // Das Skript gibt den aktuellen Plan mit (null = eingebaut); fehlt er, behält das Handy seinen.
+  return 'plan' in json ? { team, plan: json.plan } : { team };
 }

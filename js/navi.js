@@ -1,6 +1,6 @@
 // Navigation, rein: welcher Fußweg gilt gerade, wie weit ist es noch? Kein DOM, kein Standortdienst.
 import { TEAMS, STATIONEN, ORTE } from './daten.js';
-import { stationenFuerTeam } from './takt.js';
+import { routeVon } from './plan.js';
 import { abstandM } from './geo.js';
 import { WEGE } from './wege.js';
 
@@ -8,14 +8,13 @@ const zielVon = (o, name = o.name) => ({ name, lat: o.lat, lng: o.lng });
 
 // Weg für den Takt-Stand des Teams; null, wenn gerade niemand läuft (an der Station, vor dem Abmarsch).
 export function wegFuer(team, phase, schritt) {
-  const t = typeof team === 'number' ? TEAMS[team] : team;
-  const nrn = stationenFuerTeam(t.start);
+  const nrn = routeVon(typeof team === 'number' ? team : TEAMS.indexOf(team));
   switch (phase) {
     case 'anmarsch':
       return { key: `kirche-${nrn[0]}`, ziel: zielVon(STATIONEN[nrn[0] - 1]) };
     case 'weg': {
       const von = nrn[schritt - 1];
-      return { key: `ring-${von}`, ziel: zielVon(STATIONEN[nrn[schritt] - 1]) };
+      return { key: `${von}-${nrn[schritt]}`, ziel: zielVon(STATIONEN[nrn[schritt] - 1]) };
     }
     case 'lagerhalle':
     case 'danach':

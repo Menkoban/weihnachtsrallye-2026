@@ -6,7 +6,7 @@
 //   höchstens MAX_KACHELN, die ältesten fliegen zuerst raus.
 // - Alles andere (Apps Script, POST, fremde Adressen) fasst der Service Worker nicht an.
 // Neue Fassung veröffentlichen: VERSION hochzählen, damit der alte Vorrat ersetzt wird.
-const VERSION = 'rallye-2026-6';
+const VERSION = 'rallye-2026-7';
 const KACHELN = 'rallye-kacheln';
 const MAX_KACHELN = 300;
 const KACHEL_HOST = 'tile.openstreetmap.org';
@@ -36,6 +36,8 @@ const DATEIEN = [
   'js/geo.js',
   'js/karte.js',
   'js/navi.js',
+  'js/orgaplan.js',
+  'js/plan.js',
   'js/schiedsrichter.js',
   'js/speicher.js',
   'js/takt.js',

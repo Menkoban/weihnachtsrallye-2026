@@ -3,7 +3,7 @@
 // Stationsliste in #karte stehen – die Seite läuft ohne Karte weiter.
 // Der Standort bleibt auf dem Handy: er wird nur gezeichnet und verrechnet, nie gesendet.
 import { TEAMS, STATIONEN, ORTE } from './daten.js';
-import { stationenFuerTeam } from './takt.js';
+import { routeVon } from './plan.js';
 import { WEGE } from './wege.js';
 import { wegFuer } from './navi.js';
 
@@ -75,10 +75,10 @@ function karteAnlegen(L, el) {
 function teamZeichnen(L, team) {
   if (k.schicht) k.schicht.remove();
   const t = TEAMS[team];
-  const nrn = stationenFuerTeam(t.start);
+  const nrn = routeVon(team);
   const schicht = L.layerGroup().addTo(k.karte);
   const blass = { color: t.farbe, weight: 4, opacity: 0.55, dashArray: '2 9', lineCap: 'round', interactive: false };
-  for (const key of [`kirche-${nrn[0]}`, `ring-${nrn[0]}`, `ring-${nrn[1]}`, `${nrn[2]}-lagerhalle`]) {
+  for (const key of [`kirche-${nrn[0]}`, `${nrn[0]}-${nrn[1]}`, `${nrn[1]}-${nrn[2]}`, `${nrn[2]}-lagerhalle`]) {
     L.polyline(WEGE[key], blass).addTo(schicht);
   }
   L.marker([ORTE.bergkirche.lat, ORTE.bergkirche.lng], {
@@ -96,6 +96,7 @@ function teamZeichnen(L, team) {
   }).addTo(schicht);
   k.schicht = schicht;
   k.team = team;
+  k.route = nrn.join('-');
   k.wegKey = undefined;
 }
 
@@ -133,7 +134,8 @@ export function karteZeigen(el, team, phase, schritt) {
       k.karte.invalidateSize({ pan: false });
       k.wegKey = undefined;  // nach dem Verstecken neu einpassen
     }
-    if (k.team !== team) teamZeichnen(L, team);
+    // Neu zeichnen bei Teamwechsel oder wenn das Orga-Team die Route geändert hat.
+    if (k.team !== team || k.route !== routeVon(team).join('-')) teamZeichnen(L, team);
     if (k.wegKey !== (weg?.key ?? '')) wegZeichnen(L, team, weg);
   });
   return weg;

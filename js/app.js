@@ -2,7 +2,9 @@
 // Genau ein <section data-screen> ist sichtbar. Die Adresse trägt nur das Team (#komet) oder #admin;
 // Schalter für Probe und Tests stehen in der Abfrage (?probe=schnell, ?zeitlimit=…, ?skript=…).
 import { TEAMS, STATIONEN, ORTE, KONFIG } from './daten.js';
-import { stand, stationenFuerTeam } from './takt.js';
+import { stand } from './takt.js';
+import { routeVon, texteVon, planSetzen, planFehler, aktuellerPlan, eingebauterPlan, planGesperrt } from './plan.js';
+import { formularBauen, formularFuellen, formularLesen, formularPruefen } from './orgaplan.js';
 import { geraeteId, teamMerken, gemerktesTeam, lies, schreib } from './speicher.js';
 import { teamAuslosen, anSkript } from './schiedsrichter.js';
 import { verkleinern, hochladen } from './foto.js';
@@ -119,7 +121,7 @@ function fortschritt(s) {
   return s.schritt;
 }
 
-function eigeneStationen() { return stationenFuerTeam(TEAMS[z.team].start); }
+function eigeneStationen() { return routeVon(z.team); }
 
 function standardStation(s = jetztStand()) {
   const nrn = eigeneStationen();
@@ -232,7 +234,10 @@ async function auslosenTippen() {
   let team = null;
   let fehler = null;
   try {
-    ({ team } = await teamAuslosen({ url: EINST.skriptUrl, geraeteId: geraeteId(), zeitlimitMs: EINST.zeitlimitMs }));
+    const nr = ++planAbruf.gesendet;
+    const r = await teamAuslosen({ url: EINST.skriptUrl, geraeteId: geraeteId(), zeitlimitMs: EINST.zeitlimitMs });
+    team = r.team;
+    if ('plan' in r) planAntwort(nr, r.plan, false);
   } catch (e) { fehler = e; }
   await karussell.landen(team);
   z.auslosenLaeuft = false;
@@ -266,7 +271,8 @@ function handwahlBauen() {
     const name = document.createElement('span');
     name.textContent = t.name;
     b.append(img, name);
-    b.addEventListener('click', () => { teamSetzen(i); zeige('start'); });
+    // Handwahl: kein Auslosen hat den Plan mitgebracht, also jetzt holen.
+    b.addEventListener('click', () => { teamSetzen(i); zeige('start'); planHolen(); });
     return b;
   }));
 }
@@ -436,7 +442,7 @@ function zeichneAufgabe() {
   if (!eigeneStationen().includes(z.station)) z.station = standardStation();
   const w = sektion('aufgabe');
   reiterFuellen(w, () => zeichneAufgabe());
-  const st = STATIONEN[z.station - 1];
+  const st = texteVon(z.station);
   text(rolle('aufgabe-titel', w)[0], stationNamen(z.station));
   feld(rolle('aufgabe-text', w)[0], st.aufgabe, 'Die Aufgabe für diese Station steht hier bald.');
   feld(rolle('motiv', w)[0], st.motiv, 'Das Fotomotiv steht hier bald.');
@@ -455,7 +461,7 @@ function zeichneFoto() {
   const w = sektion('foto');
   reiterFuellen(w, () => zeichneFoto(),
     (nr) => (nr !== z.station && fotoWartet(z.fotos.get(nr)) ? '1 Foto wartet' : ''));
-  const st = STATIONEN[z.station - 1];
+  const st = texteVon(z.station);
   text(rolle('foto-fuer', w)[0], `Für ${stationNamen(z.station)}${st.motiv ? ` – Motiv: ${st.motiv}` : ''}`);
   fotoZeigen(z.fotos.get(z.station) ?? null);
 }
@@ -576,7 +582,7 @@ async function adminAnfrage(aktion) {
     if (!zahlen) throw new Error('antwort');
     adminTabelle(zahlen);
     setze(aktion === 'zuruecksetzen' ? 'Zählung ist zurückgesetzt.' : `Stand von ${fmtZeit(new Date())} Uhr`, 'ok');
-    if (aktion === 'stand') ueberblickStarten();
+    if (aktion === 'stand') { ueberblickStarten(); planBereichZeigen(); }
   } catch (e) {
     setze(e.message === 'kennwort' ? 'Kennwort falsch' : 'Hat nicht geklappt – später nochmal', 'fehler');
   }
@@ -656,6 +662,7 @@ function kennwortUngueltig() {
   orga.an = false;
   ueberblickStoppen();
   $('[data-test="ueberblick"]').hidden = true;
+  $('[data-test="plan-bereich"]').hidden = true;
   const meldung = $('[data-test="admin-meldung"]');
   meldung.textContent = 'Kennwort falsch';
   meldung.className = 'status fehler';
@@ -816,8 +823,14 @@ function verdrahten() {
   klick('fotostand-leeren-ja', () => { $('[data-test="fotostand-rueckfrage"]').hidden = true; fotostandLeeren(); });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && orga.uhr !== null && z.bildschirm === 'admin') ueberblickLaden();
+    // Zurück in der Seite (z. B. nach Netzausfall): Plan nachholen, höchstens einmal pro Minute.
+    if (!document.hidden && z.team !== null && Date.now() - planAbruf.zuletzt >= PLAN_NACHHOLEN_MS) planHolen();
   });
   klick('zuruecksetzen-nein', () => { $('[data-test="rueckfrage"]').hidden = true; });
+  klick('plan-speichern', planSpeichern);
+  klick('plan-original', () => { $('[data-test="plan-original-rueckfrage"]').hidden = false; });
+  klick('plan-original-nein', () => { $('[data-test="plan-original-rueckfrage"]').hidden = true; });
+  klick('plan-original-ja', planOriginal);
   klick('zuruecksetzen-ja', () => { $('[data-test="rueckfrage"]').hidden = true; adminAnfrage('zuruecksetzen'); });
 
   window.addEventListener('hashchange', () => {
@@ -828,6 +841,125 @@ function verdrahten() {
     if (t !== null) teamSetzen(t);
     if (neuesTeam || z.bildschirm === 'admin') zeigeSoll();
   });
+}
+
+// ---------------------------------------------------------------- Orga: Routen und Aufgaben bearbeiten
+
+const planListen = () => [rolle('routen-liste')[0], rolle('texte-liste')[0]];
+
+function planMelden(t, art = '') {
+  const m = $('[data-test="plan-meldung"]');
+  m.textContent = t;
+  m.className = `status ${art}`.trim();
+}
+
+// Prüft das Formular und schaltet die Knöpfe: Fehler oder Sperre → kein Speichern.
+function planFormularPruefen() {
+  const fehler = formularPruefen(...planListen(), $('[data-test="plan-warnungen"]'));
+  const gesperrt = planGesperrt(new Date(), KONFIG.datum);
+  $('[data-test="plan-gesperrt"]').hidden = !gesperrt;
+  $('[data-test="plan-speichern"]').disabled = gesperrt || fehler !== null;
+  $('[data-test="plan-original"]').disabled = gesperrt;
+  if (fehler) planMelden(fehler, 'fehler');
+  else if ($('[data-test="plan-meldung"]').classList.contains('fehler')) planMelden('');
+  return fehler;
+}
+
+// Nach dem Kennwort: aktuellen Plan holen (sonst den gemerkten nehmen) und das Formular zeigen.
+async function planBereichZeigen() {
+  const bereich = $('[data-test="plan-bereich"]');
+  const nr = ++planAbruf.gesendet;
+  try {
+    const r = await anSkript({ url: EINST.skriptUrl, daten: { aktion: 'plan' }, zeitlimitMs: 25000 });
+    if ('plan' in r) planAntwort(nr, r.plan, false);
+  } catch { /* gemerkter Plan */ }
+  const plan = aktuellerPlan();
+  const [routen, texte] = planListen();
+  if (routen.childElementCount) formularFuellen(routen, texte, plan);
+  else formularBauen(routen, texte, plan, planFormularPruefen);
+  bereich.hidden = false;
+  planMelden('');
+  planFormularPruefen();
+}
+
+const PLAN_FEHLER = {
+  kennwort: 'Kennwort falsch',
+  gesperrt: 'Ab 10:00 am Rallyetag kann nichts mehr geändert werden.',
+  plan: 'Etwas stimmt noch nicht – bitte die rot markierten Felder prüfen.',
+};
+
+async function planSpeichern() {
+  if (planFormularPruefen() !== null) return;
+  const knopf = $('[data-test="plan-speichern"]');
+  knopf.disabled = true;
+  planMelden('Einen Moment …');
+  const plan = formularLesen(...planListen());
+  try {
+    const r = await anSkript({ url: EINST.skriptUrl, daten: { aktion: 'planSpeichern', kennwort: z.kennwort, plan }, zeitlimitMs: 25000 });
+    planUebernehmen({ ...plan, gespeichert: Number.isFinite(r.gespeichert) ? r.gespeichert : Date.now() }, false);
+    planMelden(`Gespeichert um ${fmtZeit(new Date())}. Alle Handys sehen es beim nächsten Öffnen.`, 'ok');
+  } catch (e) {
+    planMelden(PLAN_FEHLER[e.message] ?? 'Hat nicht geklappt – später nochmal', 'fehler');
+  } finally {
+    knopf.disabled = planGesperrt(new Date(), KONFIG.datum);
+  }
+}
+
+async function planOriginal() {
+  $('[data-test="plan-original-rueckfrage"]').hidden = true;
+  planMelden('Einen Moment …');
+  try {
+    await anSkript({ url: EINST.skriptUrl, daten: { aktion: 'planZuruecksetzen', kennwort: z.kennwort }, zeitlimitMs: 25000 });
+    planUebernehmen(null, false);
+    formularFuellen(...planListen(), eingebauterPlan());
+    planFormularPruefen();
+    planMelden('Das Original gilt wieder. Alle Handys sehen es beim nächsten Öffnen.', 'ok');
+  } catch (e) {
+    planMelden(PLAN_FEHLER[e.message] ?? 'Hat nicht geklappt – später nochmal', 'fehler');
+  }
+}
+
+// ---------------------------------------------------------------- Plan (Routen und Texte vom Orga-Team)
+
+// Aus einer Skript-Antwort: null → eingebauter Plan (Speicher leeren), gültig → merken, sonst nichts tun.
+function planUebernehmen(p, neuZeichnen = true) {
+  if (p === null) {
+    schreib('plan', null);
+    planSetzen(null);
+  } else if (planFehler(p) === null) {
+    schreib('plan', p);
+    planSetzen(p);
+  } else {
+    return;
+  }
+  if (neuZeichnen && z.bildschirm && z.bildschirm !== 'admin') zeige(z.bildschirm);
+}
+
+// Jede Anfrage, die einen Plan bringen kann, bekommt eine laufende Nummer. Eine Antwort gilt nur,
+// wenn sie neuer ist als die zuletzt übernommene – eine hängende alte Antwort überschreibt nie eine neuere.
+const planAbruf = { gesendet: 0, uebernommen: 0, zuletzt: -Infinity };
+const PLAN_NACHHOLEN_MS = 60000;
+
+function planAntwort(nr, p, neuZeichnen = true) {
+  if (nr <= planAbruf.uebernommen) return;
+  planAbruf.uebernommen = nr;
+  planUebernehmen(p, neuZeichnen);
+}
+
+function planHolen() {
+  if (!EINST.skriptUrl) return;
+  const nr = ++planAbruf.gesendet;
+  planAbruf.zuletzt = Date.now();
+  anSkript({ url: EINST.skriptUrl, daten: { aktion: 'plan' }, zeitlimitMs: EINST.zeitlimitMs })
+    .then((r) => { if ('plan' in r) planAntwort(nr, r.plan); })
+    .catch(() => { /* still: es gilt der gemerkte oder eingebaute Plan */ });
+}
+
+// Erst der zuletzt gemerkte Plan (sofort, ohne Netz). Nur mit Team im Hintergrund den aktuellen holen:
+// Handys ohne Team bekommen ihn beim Auslosen – um 10:00 keine zweite Anfrage je Handy.
+function planLaden() {
+  planSetzen(lies('plan'));
+  if (z.team !== null) planHolen();
 }
 
 function start() {
@@ -841,6 +973,7 @@ function start() {
     const t = gemerktesTeam();
     if (t !== null) teamSetzen(t);
   }
+  planLaden();
   const s = jetztStand();
   z.letztePhase = s.phase;
   probeZeigen(s);

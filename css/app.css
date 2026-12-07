@@ -549,3 +549,30 @@ img { max-width: 100%; }
 @media (min-width: 600px) {
   .buehne { padding-top: 24px; }
 }
+
+/* Orga: Routen und Aufgaben bearbeiten */
+.plan-bereich { display: grid; gap: 10px; margin-top: 18px; }
+.plan-bereich[hidden] { display: none; }
+.plan-bereich .hinweis { font-size: 15px; color: var(--grau-text); }
+.routen { display: grid; gap: 10px; }
+.route { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }
+.route-team { grid-column: 1 / -1; font-weight: 800; display: flex; align-items: center; }
+.route-team .farbe { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+.route label { display: grid; gap: 2px; font-size: 13px; color: var(--grau-text); min-width: 0; }
+.plan-bereich select, .plan-bereich textarea {
+  font: inherit; font-size: 15px; width: 100%; min-width: 0;
+  border: 2px solid var(--anthrazit); border-radius: 10px; background: #fff; color: var(--anthrazit);
+}
+.plan-bereich select { min-height: 44px; padding: 4px 6px; }
+.plan-bereich textarea { padding: 8px 10px; resize: vertical; line-height: 1.35; }
+.plan-bereich .falsch { border-color: var(--rot); background: #fff0f2; }
+.warnungen { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.warnungen:empty { display: none; }
+.warnungen li { color: var(--rot); font-weight: 700; border-left: 4px solid var(--rot); padding: 4px 8px; background: #fff0f2; border-radius: 6px; }
+.warnungen li::before { content: "⚠ "; }
+.texte { display: grid; gap: 8px; }
+.texte details { border: 2px solid #ddd; border-radius: 12px; padding: 8px 10px; }
+.texte summary { font-weight: 800; cursor: pointer; min-height: 32px; }
+.texte .textfeld { display: grid; gap: 2px; margin-top: 8px; font-size: 14px; font-weight: 700; }
+.texte .zaehler { font-weight: 400; color: var(--grau-text); font-size: 13px; justify-self: end; }
+.plan-bereich .status:empty { display: none; }

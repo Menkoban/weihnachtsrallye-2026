@@ -261,6 +261,27 @@
             <button type="button" class="knopf knopf-rot" data-test="zuruecksetzen-ja">Ja, zurücksetzen</button>
           </div>
         </div>
+        <!-- Routen und Aufgaben: nach dem Kennwort, Logik in js/orgaplan.js -->
+        <div class="plan-bereich" data-test="plan-bereich" hidden>
+          <h2>Routen</h2>
+          <p class="hinweis">Jedes Team läuft drei Stationen: um 10:35, 11:00 und 11:25. Ändern geht bis zum Rallyetag um 10:00 Uhr. Die Handys holen sich die neue Fassung beim nächsten Öffnen.</p>
+          <p class="status fehler" data-test="plan-gesperrt" hidden>Ab 10:00 am Rallyetag kann nichts mehr geändert werden.</p>
+          <div class="routen" data-rolle="routen-liste"></div>
+          <ul class="warnungen" data-test="plan-warnungen" aria-live="polite"></ul>
+          <h2>Aufgaben</h2>
+          <p class="hinweis">Antippen zum Aufklappen. Diese Texte sehen die Teams an der Station.</p>
+          <div class="texte" data-rolle="texte-liste"></div>
+          <p class="status" data-test="plan-meldung" role="status"></p>
+          <button type="button" class="knopf knopf-dunkel" data-test="plan-speichern">Routen und Aufgaben speichern</button>
+          <button type="button" class="knopf knopf-weiss" data-test="plan-original">Auf Original zurück</button>
+          <div class="rueckfrage" data-test="plan-original-rueckfrage" hidden>
+            <p><strong>Wirklich alles auf das Original zurücksetzen?</strong> Alle Routen und Aufgaben stehen dann wieder wie am Anfang (Stand 07.12.2026). Eure Änderungen sind danach weg.</p>
+            <div class="knopfreihe">
+              <button type="button" class="knopf knopf-weiss" data-test="plan-original-nein">Abbrechen</button>
+              <button type="button" class="knopf knopf-rot" data-test="plan-original-ja">Ja, zurück</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
