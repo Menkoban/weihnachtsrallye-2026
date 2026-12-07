@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#E00030">
+  <meta name="referrer" content="no-referrer">
+  <title>Weihnachtsrallye 2026</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rallye">
+  <!-- Leaflet 1.9.4 (Stadtplan) liegt in vendor/leaflet/ (BSD-2-Clause, Prüfsummen wie beim Original);
+       asynchron geladen: ohne Leaflet bleibt die Stationsliste. -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        media="print" onload="this.media='all'">
+  <script id="leaflet-js" async src="vendor/leaflet/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          onerror="this.dataset.fehler='1'"></script>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="probe" data-test="probe" hidden>
+    <span title="Vor dem 17.12. spielt die Seite den Ablauf ab dem ersten Öffnen nach."><strong>Probelauf</strong> · <span data-rolle="probe-zeit"></span></span>
+    <button type="button" class="probe-neu" data-test="probe-neu">neu starten</button>
+  </div>
+
+  <p class="schmuckzeile" aria-hidden="true"><span>✶</span> Weihnachtsrallye Osnabrück <span>✶</span></p>
+
+  <main class="buehne">
+
+    <!-- 1. Auslosen -->
+    <section data-screen="auslosen" class="bildschirm" hidden>
+      <div class="schnee" aria-hidden="true">
+        <i>❄</i><i>❅</i><i>❆</i><i>❄</i><i>❅</i><i>❆</i><i>❄</i><i>❅</i><i>❆</i><i>❄</i><i>❅</i><i>❆</i>
+      </div>
+      <div class="papier">
+        <p class="vorzeile">17. Dezember · ab 10:00 an der Bergkirche</p>
+        <h1>Welches Rentier seid ihr?</h1>
+        <div class="karussell">
+          <img data-test="karussell" src="img/rentiere/rudolph.svg" alt="" width="250" height="286">
+        </div>
+        <p class="karussell-name" data-rolle="karussell-name" aria-live="polite">&nbsp;</p>
+        <p class="text-mitte">Ein Tipp – und der Schiedsrichter teilt euch gerecht auf neun Rentier-Teams auf.</p>
+        <button type="button" class="knopf knopf-rot" data-test="auslosen">Team auslosen</button>
+        <p class="status text-mitte" data-rolle="auslosen-status" aria-live="polite"></p>
+        <p class="fusszeile">
+          <button type="button" class="link" data-test="datenschutz-lesen">Datenschutz</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. Start: Ihr seid … -->
+    <section data-screen="start" class="bildschirm" hidden>
+      <div class="papier">
+        <p class="vorzeile text-mitte">Ihr seid</p>
+        <img class="rentier-gross" data-rolle="rentier-bild" src="img/rentiere/rudolph.svg" alt="" width="250" height="286">
+        <h1 class="teamname-gross" data-test="teamname" data-rolle="teamname"></h1>
+        <p class="schal" data-rolle="schal" aria-hidden="true"></p>
+        <p class="text-mitte" data-rolle="start-hinweis"></p>
+        <ol class="zeitplan" data-rolle="zeitplan"></ol>
+        <button type="button" class="knopf knopf-rot" data-test="los">Los geht's</button>
+        <aside class="startbildschirm" data-test="startbildschirm-hinweis" hidden>
+          <button type="button" class="startbildschirm-zu" data-test="hinweis-zu" aria-label="Hinweis ausblenden">×</button>
+          <p class="startbildschirm-titel">Zum Startbildschirm hinzufügen</p>
+          <p><strong>iPhone:</strong> unten „Teilen“ <span aria-hidden="true">⬆</span> → „Zum Home-Bildschirm“.</p>
+          <p><strong>Android:</strong> oben rechts <span aria-hidden="true">⋮</span> → „App installieren“ oder „Zum Startbildschirm“.</p>
+          <button type="button" class="knopf knopf-weiss" data-test="installieren" hidden>App installieren</button>
+        </aside>
+        <p class="fusszeile">
+          <button type="button" class="link" data-test="team-wechseln">Falsches Team? Wechseln</button>
+          <button type="button" class="link" data-test="datenschutz-lesen">Datenschutz</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Unterwegs (Hauptbildschirm) -->
+    <section data-screen="unterwegs" class="bildschirm" hidden>
+      <div class="papier">
+        <header class="kopf">
+          <img class="kopf-rentier" data-rolle="rentier-bild" src="img/rentiere/rudolph.svg" alt="" width="250" height="286">
+          <div>
+            <p class="vorzeile">Team</p>
+            <h1 class="teamname" data-test="teamname" data-rolle="teamname"></h1>
+          </div>
+        </header>
+        <ol class="punkte" aria-label="Fortschritt">
+          <li class="punkt" data-test="punkt"></li>
+          <li class="punkt" data-test="punkt"></li>
+          <li class="punkt" data-test="punkt"></li>
+          <li class="punkt geschenk" data-test="punkt"></li>
+        </ol>
+        <div id="karte" class="karte" data-rolle="karte"></div>
+        <div class="takt">
+          <p class="takt-was" data-rolle="takt-was"></p>
+          <p class="takt-ort" data-test="takt-ort" data-rolle="takt-ort"></p>
+          <p class="takt-rest" data-test="takt-rest" data-rolle="takt-rest"></p>
+          <p class="navi-rest" data-test="navi-rest" data-rolle="navi-rest" aria-live="polite" hidden></p>
+        </div>
+        <div class="knopfreihe">
+          <button type="button" class="knopf knopf-weiss" data-test="aufgabe">Aufgabe</button>
+          <button type="button" class="knopf knopf-dunkel" data-test="beweisfoto">Beweisfoto</button>
+        </div>
+        <p class="fusszeile">
+          <a class="link" data-test="google-maps" data-rolle="google-maps" target="_blank" rel="noopener noreferrer" href="#">In Google Maps öffnen</a>
+          <button type="button" class="link" data-test="team-wechseln">Team wechseln</button>
+          <button type="button" class="link" data-test="datenschutz-lesen">Datenschutz</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. Aufgabe -->
+    <section data-screen="aufgabe" class="bildschirm" hidden>
+      <div class="papier">
+        <header class="kopf kopf-klein">
+          <img class="kopf-rentier" data-rolle="rentier-bild" src="img/rentiere/rudolph.svg" alt="" width="250" height="286">
+          <p class="teamname" data-test="teamname" data-rolle="teamname"></p>
+        </header>
+        <div class="reiter" data-rolle="reiter" role="group" aria-label="Station wählen"></div>
+        <h1 data-test="aufgabe-titel" data-rolle="aufgabe-titel"></h1>
+        <h2>Eure Aufgabe</h2>
+        <p class="aufgabe-text" data-test="aufgabe-text" data-rolle="aufgabe-text"></p>
+        <h2>Fotomotiv</h2>
+        <p data-test="motiv" data-rolle="motiv"></p>
+        <div class="gut-zu-wissen">
+          <h2><span aria-hidden="true">★</span> Gut zu wissen</h2>
+          <p data-test="gut-zu-wissen" data-rolle="gut-zu-wissen"></p>
+        </div>
+        <div class="knopfreihe">
+          <button type="button" class="knopf knopf-weiss" data-test="zur-karte">Zur Karte</button>
+          <button type="button" class="knopf knopf-dunkel" data-test="beweisfoto">Beweisfoto</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Datenschutz (vor dem ersten Foto einmal) -->
+    <section data-screen="datenschutz" class="bildschirm" hidden>
+      <div class="papier">
+        <p class="vorzeile">Bevor ihr knipst</p>
+        <h1>Kurz zum Datenschutz</h1>
+        <ul class="liste-haken">
+          <li>Das Beweisfoto ist <strong>freiwillig</strong>. Die Rallye klappt auch ganz ohne Foto.</li>
+          <li>Fotografiert <strong>nur Personen, die einverstanden sind</strong>.</li>
+          <li>Verantwortlich ist <strong data-rolle="verantwortlich"></strong>.</li>
+          <li>Zweck: ein <strong>Erinnerungsalbum</strong> an die Feier. Die Fotos liegen in einem privaten Google-Drive-Ordner des Orga-Teams und sind nicht öffentlich.</li>
+          <li>Am <strong data-rolle="loeschfrist"></strong> werden alle Fotos und die Zählung gelöscht und der Upload abgeschaltet.</li>
+          <li>Beim Auslosen und Hochladen sieht Google eure IP-Adresse; beim Auslosen wird eine zufällige Geräte-Kennung (keine Namen) gespeichert, damit ihr nicht doppelt gezählt werdet. Ein Stück davon steht auch im Dateinamen eurer Fotos.</li>
+          <li>Beim Laden der Karte sieht OpenStreetMap eure IP-Adresse. Euer Standort bleibt auf dem Handy und wird nie gesendet.</li>
+          <li>Keine Cookies, keine Analyse, kein Tracking.</li>
+        </ul>
+        <button type="button" class="knopf knopf-rot" data-test="datenschutz-ok">Verstanden</button>
+        <p class="fusszeile">
+          <button type="button" class="link" data-test="datenschutz-zurueck">Zurück</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. Beweisfoto -->
+    <section data-screen="foto" class="bildschirm" hidden>
+      <div class="papier">
+        <header class="kopf kopf-klein">
+          <img class="kopf-rentier" data-rolle="rentier-bild" src="img/rentiere/rudolph.svg" alt="" width="250" height="286">
+          <p class="teamname" data-test="teamname" data-rolle="teamname"></p>
+        </header>
+        <h1>Beweisfoto</h1>
+        <div class="reiter" data-rolle="reiter" role="group" aria-label="Station wählen"></div>
+        <p class="foto-fuer" data-rolle="foto-fuer"></p>
+        <label class="knopf knopf-weiss dateiwahl">
+          <input type="file" accept="image/*" class="unsichtbar" data-test="foto-datei">
+          Foto machen oder auswählen
+        </label>
+        <img class="vorschau" data-test="vorschau" alt="Vorschau eures Fotos" hidden>
+        <button type="button" class="knopf knopf-rot" data-test="hochladen" hidden>Beweisfoto hochladen</button>
+        <p class="status" data-test="foto-status" role="status"></p>
+        <button type="button" class="knopf knopf-dunkel" data-test="nochmal" hidden>Nochmal versuchen</button>
+        <p class="klein text-mitte" data-rolle="foto-detail"></p>
+        <p class="klein text-mitte foto-tipp">Tipp: Foto mit der Kamera-App machen und hier auswählen – dann bleibt es auf jeden Fall in eurer Galerie.</p>
+        <p class="fusszeile">
+          <button type="button" class="link" data-test="zur-karte">Zur Karte</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- 7. Ziel -->
+    <section data-screen="ziel" class="bildschirm" hidden>
+      <div class="papier">
+        <div class="geschenk-gross" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="96" height="96"><rect x="8" y="26" width="48" height="32" rx="3" fill="#E00030"/><rect x="4" y="18" width="56" height="12" rx="3" fill="#C4002A"/><rect x="28" y="18" width="8" height="40" fill="#F2BA28"/><path d="M32 18 C22 4 10 10 18 18 Z M32 18 C42 4 54 10 46 18 Z" fill="none" stroke="#F2BA28" stroke-width="4" stroke-linejoin="round"/></svg>
+        </div>
+        <h1 class="text-mitte">Ab in die Lagerhalle</h1>
+        <p class="text-mitte" data-rolle="ziel-text"></p>
+        <p class="takt-rest text-mitte" data-rolle="ziel-rest"></p>
+        <p class="adresse text-mitte"><strong>Lagerhalle</strong><br>Rolandsmauer 26</p>
+        <button type="button" class="knopf knopf-rot" data-test="weg-lagerhalle">Weg zur Lagerhalle</button>
+        <a class="knopf knopf-weiss" data-test="google-maps" data-rolle="google-maps" target="_blank" rel="noopener noreferrer" href="#">In Google Maps öffnen</a>
+      </div>
+    </section>
+
+    <!-- Notfallweg: Rentier selbst wählen -->
+    <section data-screen="handwahl" class="bildschirm" hidden>
+      <div class="papier">
+        <h1>Rentier selbst wählen</h1>
+        <p class="hinweis" data-test="hinweis" data-rolle="handwahl-hinweis"></p>
+        <div class="rentier-gitter" data-rolle="rentier-gitter"></div>
+        <p class="fusszeile">
+          <button type="button" class="link" data-test="nochmal-auslosen">Doch nochmal auslosen</button>
+          <button type="button" class="link" data-test="handwahl-zurueck">Zurück</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- Orga: nur über #admin -->
+    <section data-screen="admin" class="bildschirm" hidden>
+      <div class="papier">
+        <p class="vorzeile">Nur für das Orga-Team</p>
+        <h1>Orga-Überblick</h1>
+        <form class="admin-form" data-rolle="admin-form">
+          <label for="kennwort">Kennwort</label>
+          <input id="kennwort" type="password" autocomplete="current-password" data-test="kennwort">
+          <button type="submit" class="knopf knopf-dunkel" data-test="admin-anzeigen">Anzeigen</button>
+        </form>
+        <p class="status" data-test="admin-meldung" role="status"></p>
+        <div class="ueberblick" data-test="ueberblick" hidden>
+          <h2>Wo sind die Teams?</h2>
+          <p class="hinweis">Nach dem letzten Beweisfoto jedes Teams – keine Ortung. Ohne Foto: an der Bergkirche.</p>
+          <div class="ueberblick-kopf">
+            <span data-test="ueberblick-stand"></span>
+            <button type="button" class="knopf knopf-weiss knopf-klein" data-test="aktualisieren">Aktualisieren</button>
+          </div>
+          <p class="status" data-test="ueberblick-meldung" role="status"></p>
+          <div id="orga-karte" class="karte orga-karte" data-rolle="orga-karte"></div>
+          <table class="zaehlung ueberblick-tabelle" data-rolle="ueberblick-tabelle" hidden>
+            <thead><tr><th scope="col">Team</th><th scope="col" colspan="3">Stationen der Reihe nach</th><th scope="col">Fotos</th></tr></thead>
+            <tbody></tbody>
+            <tfoot><tr><th scope="row" colspan="4">Fotos zusammen</th><td data-rolle="ueberblick-summe"></td></tr></tfoot>
+          </table>
+          <button type="button" class="knopf knopf-weiss" data-test="fotostand-leeren">Foto-Überblick leeren</button>
+          <div class="rueckfrage" data-test="fotostand-rueckfrage" hidden>
+            <p><strong>Foto-Überblick wirklich leeren?</strong> Karte und Tabelle fangen bei 0 an (z. B. nach dem Probelauf). Die Fotos im Drive bleiben, der Zählstand auch.</p>
+            <div class="knopfreihe">
+              <button type="button" class="knopf knopf-weiss" data-test="fotostand-leeren-nein">Abbrechen</button>
+              <button type="button" class="knopf knopf-rot" data-test="fotostand-leeren-ja">Ja, leeren</button>
+            </div>
+          </div>
+          <h2>Zählstand</h2>
+        </div>
+        <table class="zaehlung" data-rolle="admin-tabelle" hidden>
+          <thead><tr><th scope="col">Team</th><th scope="col">Handys</th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><th scope="row">Zusammen</th><td data-rolle="admin-summe"></td></tr></tfoot>
+        </table>
+        <button type="button" class="knopf knopf-weiss" data-test="zuruecksetzen" hidden>Zählung zurücksetzen</button>
+        <div class="rueckfrage" data-test="rueckfrage" hidden>
+          <p><strong>Wirklich alles auf 0 setzen?</strong> Der Schiedsrichter fängt dann von vorn an. Handys, die schon ein Team haben, behalten es.</p>
+          <div class="knopfreihe">
+            <button type="button" class="knopf knopf-weiss" data-test="zuruecksetzen-nein">Abbrechen</button>
+            <button type="button" class="knopf knopf-rot" data-test="zuruecksetzen-ja">Ja, zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

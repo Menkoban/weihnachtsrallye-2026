@@ -1,0 +1,551 @@
+/* Weihnachtsrallye 2026 – Stil „Weihnachtskarte“ (Spec 4, Entwurf C).
+   Roter Vollhintergrund, weiße Karte mit gestricheltem tannengrünem Rand.
+   Keine fremden Schriften, keine fremden Bilder. */
+
+:root {
+  --rot: #E00030;
+  --rot-dunkel: #B00026;
+  --anthrazit: #303030;
+  --tanne: #2E6B3F;
+  --gold: #F2BA28;
+  --grau: #C9C9C9;
+  --grau-text: #5E5E5E;
+  --papier: #FFFFFF;
+  --creme: #FFF8EC;
+  --team: #E00030;
+  --team-text: #FFFFFF;   /* lesbare Schrift auf der Teamfarbe, setzt app.js */
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--schrift);
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--anthrazit);
+  background-color: var(--rot);
+  /* leise Sterne im Rot */
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .16) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70% 70%, rgba(255, 255, 255, .12) 0 1px, transparent 2px),
+    radial-gradient(circle at 45% 85%, rgba(242, 186, 40, .25) 0 1.2px, transparent 2.2px);
+  background-size: 90px 90px, 60px 60px, 130px 130px;
+  overflow-x: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+[hidden] { display: none !important; }
+
+h1, h2, p, ol, ul { margin: 0; }
+h1 { font-size: 1.55rem; line-height: 1.2; margin-bottom: .5rem; }
+h2 { font-size: 1.05rem; margin: 1.1rem 0 .25rem; color: var(--tanne); }
+img { max-width: 100%; }
+
+/* --- Rahmen ------------------------------------------------------------- */
+
+.schmuckzeile {
+  color: #fff;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 2px;
+}
+.schmuckzeile span { color: var(--gold); }
+
+.buehne {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 12px 24px;
+}
+
+.bildschirm { position: relative; }
+
+/* Die Grußkarte */
+.papier {
+  position: relative;
+  background: var(--papier);
+  border-radius: 20px;
+  padding: 26px 22px 22px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .12), 0 18px 40px rgba(80, 0, 15, .35);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.papier::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 3px dashed var(--tanne);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.papier > * { position: relative; }
+
+.vorzeile {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tanne);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: -6px;
+}
+
+.text-mitte { text-align: center; }
+.klein { font-size: 16px; color: var(--grau-text); }
+.hinweis { background: var(--creme); border-radius: 12px; padding: 12px 14px; }
+
+/* --- Probelauf ---------------------------------------------------------- */
+
+.probe {
+  background: var(--gold);
+  color: var(--anthrazit);
+  font-size: 16px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.probe + .schmuckzeile { padding-top: 10px; }
+.probe-neu {
+  font: inherit;
+  font-weight: 700;
+  background: none;
+  border: 2px solid var(--anthrazit);
+  border-radius: 999px;
+  padding: 4px 14px;
+  min-height: 44px;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* --- Knöpfe ------------------------------------------------------------- */
+
+.knopf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  border: 3px solid transparent;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .08s ease;
+}
+.knopf:active { transform: translateY(2px); }
+.knopf:disabled { opacity: .6; cursor: wait; }
+.knopf:focus-visible, .link:focus-visible, .reiter button:focus-visible, .wahl:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.knopf-rot { background: var(--rot); color: #fff; box-shadow: 0 5px 0 var(--rot-dunkel); }
+.knopf-weiss { background: #fff; color: var(--rot); border-color: var(--rot); }
+.knopf-dunkel { background: var(--anthrazit); color: #fff; box-shadow: 0 5px 0 #111; }
+
+.knopfreihe { display: flex; gap: 12px; }
+.knopfreihe .knopf { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+
+.link {
+  font: inherit;
+  font-size: 16px;
+  background: none;
+  border: none;
+  padding: 10px 4px;
+  min-height: 44px;
+  color: var(--anthrazit);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fusszeile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+  margin-top: -2px;
+}
+.fusszeile .link { display: inline-flex; align-items: center; }
+
+/* --- Auslosen ----------------------------------------------------------- */
+
+.karussell {
+  width: 190px;
+  height: 200px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, var(--creme) 0 62%, transparent 63%);
+  display: grid;
+  place-items: center;
+}
+.karussell img { width: 170px; height: auto; }
+.karussell.dreht img { animation: wackeln .22s ease-in-out infinite alternate; }
+.karussell.gelandet img { animation: landen .5s ease-out; }
+.karussell-name { text-align: center; font-size: 1.6rem; font-weight: 800; min-height: 2.2rem; line-height: 2.2rem; }
+.karussell-name.gesetzt {
+  align-self: center;
+  background: var(--team); color: var(--team-text);
+  border-radius: 999px; padding: 0 22px;
+}
+
+@keyframes wackeln { from { transform: rotate(-6deg) scale(.96); } to { transform: rotate(6deg) scale(1.02); } }
+@keyframes landen { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+.status { text-align: center; font-weight: 700; min-height: 1.45em; }
+.status.ok { color: var(--tanne); font-size: 1.4rem; }
+.status.fehler { color: var(--rot); }
+
+/* Schnee nur auf dem Auslosen-Bildschirm */
+.schnee {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.schnee i {
+  position: absolute;
+  top: -40px;
+  color: rgba(255, 255, 255, .85);
+  font-style: normal;
+  font-size: 18px;
+  animation: fallen 11s linear infinite;
+}
+.schnee i:nth-child(1)  { left: 4%;  animation-delay: 0s;   font-size: 14px; }
+.schnee i:nth-child(2)  { left: 14%; animation-delay: 3s;   animation-duration: 13s; }
+.schnee i:nth-child(3)  { left: 24%; animation-delay: 6s;   font-size: 22px; }
+.schnee i:nth-child(4)  { left: 34%; animation-delay: 1.5s; animation-duration: 9s; }
+.schnee i:nth-child(5)  { left: 44%; animation-delay: 8s;   font-size: 14px; }
+.schnee i:nth-child(6)  { left: 54%; animation-delay: 4.5s; animation-duration: 14s; }
+.schnee i:nth-child(7)  { left: 64%; animation-delay: 2s;   font-size: 24px; }
+.schnee i:nth-child(8)  { left: 74%; animation-delay: 7s;   animation-duration: 10s; }
+.schnee i:nth-child(9)  { left: 84%; animation-delay: .8s;  font-size: 15px; }
+.schnee i:nth-child(10) { left: 92%; animation-delay: 5.5s; animation-duration: 12s; }
+.schnee i:nth-child(11) { left: 9%;  animation-delay: 9.5s; font-size: 20px; }
+.schnee i:nth-child(12) { left: 59%; animation-delay: 10s;  font-size: 13px; }
+.bildschirm > .papier { z-index: 1; }
+
+@keyframes fallen {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to   { transform: translate3d(-30px, 110vh, 0) rotate(240deg); }
+}
+
+/* --- Start -------------------------------------------------------------- */
+
+.rentier-gross { display: block; width: 170px; height: auto; margin: 0 auto; }
+.teamname-gross { text-align: center; font-size: 2.6rem; margin: 0; }
+.schal {
+  width: 120px; height: 8px; margin: -6px auto 0;
+  border-radius: 4px; background: var(--team);
+}
+
+.zeitplan {
+  list-style: none;
+  padding: 12px 14px;
+  background: var(--creme);
+  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+}
+.zeitplan li { display: grid; grid-template-columns: 3.4em 1fr; gap: 10px; }
+.zeitplan time { font-weight: 800; font-variant-numeric: tabular-nums; }
+.zeitplan .eigen { font-weight: 700; }
+
+/* Hinweis „Zum Startbildschirm hinzufügen“: klein, wegklickbar, fehlt in der Startbildschirm-App. */
+.startbildschirm {
+  position: relative;
+  border: 2px dashed var(--grau);
+  border-radius: 14px;
+  padding: 10px 44px 4px 14px;
+  font-size: 16px;
+}
+.startbildschirm p { margin-bottom: 8px; }
+.startbildschirm-titel { font-weight: 700; }
+.startbildschirm .knopf { margin: 4px 0 10px; }
+.startbildschirm-zu {
+  position: absolute; top: 2px; right: 2px;
+  width: 44px; height: 44px;
+  border: 0; background: none;
+  font: inherit; font-size: 26px; line-height: 1;
+  color: var(--grau-text);
+  cursor: pointer;
+}
+
+/* --- Hauptbildschirm ---------------------------------------------------- */
+
+.kopf { display: flex; align-items: center; gap: 12px; }
+.kopf-rentier {
+  width: 72px; height: 72px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: var(--creme);
+  border: 4px solid var(--team);
+  padding: 4px;
+  flex: none;
+}
+.kopf .teamname { font-size: 1.9rem; margin: 0; line-height: 1.1; }
+.kopf-klein .kopf-rentier { width: 52px; height: 52px; border-width: 3px; }
+.kopf-klein .teamname { font-size: 1.3rem; font-weight: 800; }
+
+.punkte {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  margin: 2px 6px;
+}
+.punkte::before {   /* Faden zwischen den Punkten */
+  content: "";
+  position: absolute;
+  left: 20px; right: 20px; top: 50%;
+  border-top: 3px dotted var(--grau);
+  z-index: 0;
+}
+.punkt {
+  position: relative;
+  z-index: 1;
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+  background: #fff;
+  color: var(--grau-text);
+  border: 3px solid var(--grau);
+}
+.punkt[data-zustand="erledigt"] { background: var(--tanne); border-color: var(--tanne); color: #fff; font-size: 22px; }
+.punkt[data-zustand="jetzt"] {
+  background: var(--rot); border-color: var(--rot); color: #fff;
+  box-shadow: 0 0 0 5px rgba(224, 0, 48, .2);
+  width: 54px; height: 54px;
+}
+.punkt.geschenk { background: #fff; }
+.punkt.geschenk svg { width: 26px; height: 26px; }
+.punkt.geschenk[data-zustand="kommt"] svg { filter: grayscale(1); opacity: .55; }
+.punkt.geschenk[data-zustand="jetzt"] { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 5px rgba(242, 186, 40, .3); }
+
+/* Karte: Leaflet-Stadtplan im Inneren der Grußkarte, ~45 % der Bildschirmhöhe.
+   Ohne Leaflet (offline, gesperrt) bleibt die Route als Liste sichtbar. */
+.karte {
+  position: relative;
+  height: 45vh;
+  min-height: 240px;
+  max-height: 440px;
+  border-radius: 14px;
+  background:
+    linear-gradient(0deg, rgba(46, 107, 63, .06), rgba(46, 107, 63, .06)),
+    repeating-linear-gradient(45deg, #F4F1EA 0 14px, #EEEAE0 14px 28px);
+  border: 2px solid #E2DDD0;
+  overflow: hidden;
+  padding: 12px 14px;
+}
+.karte.mit-karte { padding: 0; }
+.karte.mit-karte .karte-liste { display: none; }
+.karte-leaflet { position: absolute; inset: 0; z-index: 0; background: #F4F1EA; font: inherit; }
+.karte-leaflet .leaflet-control-attribution { font-size: 11px; }
+.karte-leaflet .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; }
+
+/* Marker (L.divIcon, Inline-SVG) */
+.marker { background: none; border: 0; }
+.marker svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.marker-station.ist-ziel svg { filter: drop-shadow(0 0 4px var(--team)); }
+.marker-zahl { font: 800 13px var(--schrift); }
+.standort-punkt {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #1A73E8; border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(26, 115, 232, .25), 0 1px 3px rgba(0, 0, 0, .4);
+}
+
+.navi-rest { font-size: 1rem; font-weight: 700; color: var(--tanne); }
+
+.karte-liste { list-style: none; padding: 0; display: grid; gap: 4px; font-size: 16px; }
+.karte-liste li { display: flex; gap: 8px; align-items: baseline; }
+.karte-liste .marke {
+  flex: none;
+  min-width: 26px; height: 26px; border-radius: 13px;
+  display: inline-grid; place-items: center;
+  font-size: 14px; font-weight: 800; color: var(--team-text); background: var(--team);
+  padding: 0 6px;
+}
+.karte-liste .marke.grau { background: var(--grau-text); color: #fff; }
+.karte-liste .marke.gold { background: var(--gold); color: var(--anthrazit); padding: 0 3px; }
+.karte-liste .marke svg { width: 18px; height: 18px; }
+.karte-liste .ist-jetzt { font-weight: 800; }
+
+.takt { text-align: center; }
+.takt-was { font-size: 16px; color: var(--grau-text); font-weight: 600; }
+.takt-ort { font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+.takt-rest { font-size: 1.15rem; font-weight: 800; color: var(--rot); font-variant-numeric: tabular-nums; }
+
+/* --- Aufgabe / Foto ----------------------------------------------------- */
+
+.reiter { display: flex; gap: 8px; }
+.reiter button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2px solid var(--grau);
+  background: #fff;
+  color: var(--anthrazit);
+  cursor: pointer;
+}
+.reiter button[aria-pressed="true"] { background: var(--team); border-color: var(--team); color: var(--team-text); }
+.reiter button:disabled, .dateiwahl.gesperrt { opacity: .5; cursor: not-allowed; }
+/* „1 Foto wartet“: eigene Zeile im Reiter, damit es auf 360 px passt */
+.reiter .wartet { display: block; font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--rot); }
+.reiter button[aria-pressed="true"] .wartet { color: inherit; }
+.foto-tipp { margin-top: 18px; }
+
+.aufgabe-text { font-size: 1.15rem; font-weight: 600; }
+.leer { color: var(--grau-text); font-style: italic; font-weight: 400; }
+
+.gut-zu-wissen {
+  background: var(--creme);
+  border-left: 6px solid var(--gold);
+  border-radius: 12px;
+  padding: 4px 14px 12px;
+  margin-top: 4px;
+}
+.gut-zu-wissen h2 { color: var(--anthrazit); margin-top: 8px; }
+.gut-zu-wissen h2 span { color: var(--gold); }
+
+.foto-fuer { font-weight: 700; }
+.dateiwahl { position: relative; font-size: 18px; }
+.unsichtbar {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+}
+.dateiwahl:focus-within { outline: 4px solid var(--gold); outline-offset: 3px; }
+.vorschau {
+  display: block;
+  width: 100%;
+  max-height: 34vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #f3f3f3;
+  border: 6px solid #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .2);
+  transform: rotate(-1.2deg);
+}
+
+/* --- Datenschutz -------------------------------------------------------- */
+
+.liste-haken { padding-left: 0; list-style: none; display: grid; gap: 8px; font-size: 17px; }
+.liste-haken li { padding-left: 28px; position: relative; }
+.liste-haken li::before { content: "✶"; position: absolute; left: 4px; color: var(--rot); }
+
+/* --- Ziel --------------------------------------------------------------- */
+
+.geschenk-gross { display: grid; place-items: center; margin-top: 4px; }
+.adresse { background: var(--creme); border-radius: 12px; padding: 10px; }
+
+/* --- Handwahl ----------------------------------------------------------- */
+
+.rentier-gitter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.wahl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 2px 8px;
+  border-radius: 14px;
+  border: 3px solid var(--wahl-farbe, var(--grau));
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--anthrazit);
+  cursor: pointer;
+  min-width: 0;
+}
+.wahl img { width: 64px; height: 64px; object-fit: contain; }
+.wahl span { overflow-wrap: anywhere; }
+
+/* --- Admin -------------------------------------------------------------- */
+
+.admin-form { display: grid; gap: 8px; }
+.admin-form label { font-weight: 700; }
+.admin-form input {
+  font: inherit;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--anthrazit);
+  width: 100%;
+}
+.zaehlung { width: 100%; border-collapse: collapse; font-size: 18px; }
+.zaehlung th, .zaehlung td { padding: 6px 4px; border-bottom: 1px solid #eee; text-align: left; }
+.zaehlung td:last-child, .zaehlung th:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
+.zaehlung .farbe { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+/* Orga-Überblick: Karte mit Team-Markern, Tabelle Team × Stationen */
+.ueberblick { display: grid; gap: 8px; }
+.ueberblick[hidden] { display: none; }
+.ueberblick .hinweis { font-size: 15px; color: var(--grau-text); }
+.ueberblick-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; }
+.knopf-klein { min-height: 44px; padding: 6px 14px; font-size: 16px; width: auto; box-shadow: none; }
+.ueberblick .status:empty { display: none; }
+.orga-karte { height: 60vh; max-height: 520px; }
+.marker-team {
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--farbe, #303030);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  overflow: hidden;
+}
+.marker-team img { display: block; width: 150%; height: 150%; margin: -4% 0 0 -22%; object-fit: cover; object-position: 70% 0; }
+.marker-team.ohne-foto { opacity: .75; }
+.ueberblick-tabelle { font-size: 14px; }
+.ueberblick-tabelle td.station { text-align: center; font-weight: 700; white-space: nowrap; padding: 4px 1px; }
+.ueberblick-tabelle td.station.offen { color: var(--grau-text); font-weight: 400; }
+.ueberblick-tabelle td.station small { display: block; font-size: 12px; font-weight: 400; color: var(--grau-text); }
+.ueberblick-tabelle td.team { white-space: nowrap; padding-right: 2px; }
+.ueberblick-tabelle td.team .farbe { width: 10px; height: 10px; margin-right: 4px; }
+.rueckfrage { background: var(--creme); border: 3px solid var(--rot); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.rueckfrage .knopf { font-size: 18px; }
+
+/* --- Weniger Bewegung --------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .schnee { display: none; }
+  .karussell img { animation: none !important; }
+  .knopf { transition: none; }
+}
+
+@media (min-width: 600px) {
+  .buehne { padding-top: 24px; }
+}
